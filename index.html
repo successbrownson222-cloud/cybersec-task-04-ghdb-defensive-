@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHDB Defensive Lab | Task 04</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
+body{background:#020617;color:#e2e8f0;padding:16px}
+.box{max-width:520px;margin:0 auto}
+h1{text-align:center;font-size:24px;margin:10px 0 4px} h1 span{color:#38bdf8}
+.sub{text-align:center;color:#94a3b8;font-size:12px;margin-bottom:10px}
+.note{background:#451a03;border:1px solid #f59e0b;border-radius:10px;padding:10px;font-size:11px;line-height:1.5;color:#ccc;text-align:center}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px;margin-top:12px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #1e293b;background:#020617;color:#fff;margin-top:8px;font-size:14px}
+label{font-size:12px;color:#94a3b8;margin-top:10px;display:block}
+button{width:100%;padding:13px;border:none;border-radius:999px;font-weight:800;font-size:14px;cursor:pointer;margin-top:10px}
+.go{background:#38bdf8;color:#000}.small{background:#1e293b;color:#fff}.copy{background:#22c55e;color:#000}
+.dork{background:#020617;border:1px solid #38bdf8;border-radius:10px;padding:12px;font-size:12px;font-family:monospace;line-height:1.6;margin-top:10px;word-break:break-all}
+.tag{display:inline-block;background:#020617;border:1px solid #1e293b;border-radius:999px;padding:5px 10px;font-size:11px;margin:3px;color:#94a3b8}
+.foot{text-align:center;color:#64748b;font-size:11px;line-height:1.6;margin:14px 0}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🔍 GHDB <span>Defensive Lab</span></h1>
+<p class="sub">CyberSec Task 04 • Audit YOUR OWN Site Only</p>
+<div class="note">⚠️ <b>ETHICS:</b> Only use <b>site:YOUR-DOMAIN</b>. Never open another person .env, backup, or webcam. If you find another person exposure, report am, no download am.</div>
+<div style="text-align:center;margin-top:8px"><span class="tag">site:</span><span class="tag">intitle:</span><span class="tag">inurl:</span><span class="tag">filetype:</span><span class="tag">index of</span></div>
+
+<div class="card">
+<label>Your OWN Domain (e.g. your Vercel site, no https://):</label>
+<input id="domain" value="cybersec-task-02-password-checker.vercel.app" placeholder="your-site.vercel.app">
+<label>Pick Audit Type:</label>
+<div id="btns"></div>
+<div class="dork" id="out">Pick an audit above to build your defensive Google query...</div>
+<button class="go" onclick="searchGoogle()">🔍 Search Google (My Site Only)</button>
+<button class="copy" onclick="copyQ()">📋 Copy Query</button>
+<p style="color:#94a3b8;font-size:12px;line-height:1.6;margin-top:10px">If Google show your own .env / backup / open folder, <b style="color:#fff">FIX am:</b> delete file from public folder, block am, rotate keys.</p>
+</div>
+
+<div class="card">
+<h3>5 Defensive Audits — What Each Finds</h3>
+<p style="color:#94a3b8;font-size:12px;line-height:1.8">
+<b style="color:#fff">1. Config / .env:</b> API keys, DB password leaked<br>
+<b style="color:#fff">2. Index Of:</b> Open folder listing all files<br>
+<b style="color:#fff">3. Backup / SQL:</b> Full database dump public<br>
+<b style="color:#fff">4. Logs / Config:</b> Error logs leaking paths / secrets<br>
+<b style="color:#fff">5. Admin / Login:</b> Admin pages indexed for brute-force<br><br>
+<b style="color:#fff">How to Protect:</b><br>
+✅ .env in .gitignore, never push to GitHub<br>
+✅ Disable directory listing<br>
+✅ Backups OUTSIDE public folder<br>
+✅ robots.txt: Disallow sensitive paths<br>
+✅ 2FA + strong password for admin
+</p>
+</div>
+<p class="foot">© 2026 Brownson Success • Task 04 • Defensive Use Only</p>
+</div>
+<script>
+const audits=[
+ {name:"1️⃣ Config / .env Check", q:d=>`site:${d} filetype:env OR inurl:.env`},
+ {name:"2️⃣ Directory Listing (index of)", q:d=>`site:${d} intitle:"index of"`},
+ {name:"3️⃣ Backup / SQL Dump", q:d=>`site:${d} filetype:sql OR filetype:bak OR inurl:backup`},
+ {name:"4️⃣ Logs / Config Files", q:d=>`site:${d} filetype:log OR filetype:txt inurl:config`},
+ {name:"5️⃣ Admin / Login Pages", q:d=>`site:${d} inurl:admin OR inurl:login intitle:login`},
+];
+let current="";
+function render(){
+  document.getElementById('btns').innerHTML=audits.map((a,i)=>`<button class="small" onclick="pick(${i})">${a.name}</button>`).join('');
+}
+function getDomain(){ let d=document.getElementById('domain').value.trim().replace(/^https?:\/\//,'').replace(/\/$/,''); return d||"your-site.vercel.app"; }
+function pick(i){ current=audits[i].q(getDomain()); document.getElementById('out').textContent=current; }
+function searchGoogle(){ if(!current) pick(0); window.open('https://www.google.com/search?q='+encodeURIComponent(current),'_blank'); }
+function copyQ(){ if(!current) pick(0); navigator.clipboard.writeText(current); alert('Copied: '+current); }
+render(); pick(0);
+</script>
+</body>
+</html>
